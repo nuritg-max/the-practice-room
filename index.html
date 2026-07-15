@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Practice Room — חדר האימון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ne-teal:       #10DCBA;
+    --ne-dark:       #1F2124;
+    --ne-text:       #333333;
+    --ne-white:      #FFFFFF;
+    --ne-gray-light: #F1F1F1;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* מסך עם התכונה hidden לעולם לא מוצג — כך רק מסך אחד נראה בכל רגע */
+  [hidden] { display: none !important; }
+
+  body {
+    direction: rtl;
+    font-family: 'Assistant', sans-serif;
+    background-color: var(--ne-gray-light);
+    color: var(--ne-text);
+    min-height: 100vh;
+  }
+
+  /* ---------- מסך פתיחה ---------- */
+
+  .setup-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    background-color: var(--ne-dark);
+  }
+
+  .setup-card {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .brand-mark {
+    color: var(--ne-teal);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .setup-card h1 {
+    color: var(--ne-white);
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .setup-card .subtitle {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1.6;
+    margin-bottom: 48px;
+  }
+
+  .field {
+    margin-bottom: 28px;
+  }
+
+  .field label {
+    display: block;
+    color: var(--ne-white);
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    background-color: rgba(255, 255, 255, 0.06);
+    color: var(--ne-white);
+    font-family: 'Assistant', sans-serif;
+    font-size: 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .field textarea {
+    resize: none;
+    height: 76px;
+    line-height: 1.5;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--ne-teal);
+  }
+
+  .btn-start {
+    display: block;
+    width: 100%;
+    margin-top: 40px;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--ne-teal);
+    color: var(--ne-dark);
+    font-family: 'Assistant', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .btn-start:hover { opacity: 0.88; }
+
+  /* ---------- מסך צ'אט ---------- */
+
+  .chat-screen {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 720px;
+    margin: 0 auto;
+    background-color: var(--ne-white);
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 24px;
+    background-color: var(--ne-dark);
+  }
+
+  .chat-context {
+    min-width: 0;
+  }
+
+  .chat-context .who {
+    color: var(--ne-white);
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-context .goal {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+    font-weight: 300;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .timer {
+    color: var(--ne-teal);
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+  }
+
+  .btn-end {
+    padding: 8px 18px;
+    border: 1px solid var(--ne-teal);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ne-teal);
+    font-family: 'Assistant', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn-end:hover {
+    background-color: var(--ne-teal);
+    color: var(--ne-dark);
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chat-hint {
+    text-align: center;
+    color: #999;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.6;
+    margin: auto;
+    max-width: 360px;
+  }
+
+  .bubble {
+    max-width: 75%;
+    padding: 12px 18px;
+    font-size: 16px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    white-space: pre-wrap;
+  }
+
+  /* האדם השני בשיחה (התשובה מ-Claude) */
+  .bubble.them {
+    align-self: flex-start;
+    background-color: var(--ne-gray-light);
+    color: var(--ne-text);
+    border-radius: 16px 16px 16px 4px;
+  }
+
+  /* מה שהמתאמן.ת כותב.ת */
+  .bubble.me {
+    align-self: flex-end;
+    background-color: var(--ne-dark);
+    color: var(--ne-white);
+    border-radius: 16px 16px 4px 16px;
+  }
+
+  .typing {
+    align-self: flex-start;
+    padding: 8px 18px;
+    color: #999;
+    font-size: 15px;
+    font-style: italic;
+  }
+
+  .chat-input-bar {
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px 24px;
+    background-color: var(--ne-white);
+    border-top: 1px solid var(--ne-gray-light);
+  }
+
+  .chat-input-bar input {
+    flex: 1;
+    padding: 14px 16px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    font-family: 'Assistant', sans-serif;
+    font-size: 16px;
+    transition: border-color 0.2s ease;
+  }
+
+  .chat-input-bar input:focus {
+    outline: none;
+    border-color: var(--ne-teal);
+  }
+
+  .btn-send {
+    padding: 14px 28px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--ne-teal);
+    color: var(--ne-dark);
+    font-family: 'Assistant', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .btn-send:hover { opacity: 0.88; }
+
+  /* ---------- מסך משוב ---------- */
+
+  .feedback-screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    background-color: var(--ne-dark);
+  }
+
+  .feedback-card {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .feedback-card .brand-mark {
+    margin-bottom: 12px;
+  }
+
+  .feedback-card h2 {
+    color: var(--ne-white);
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 28px;
+  }
+
+  .feedback-body {
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-right: 3px solid var(--ne-teal);
+    border-radius: 12px;
+    padding: 24px;
+    color: var(--ne-white);
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    min-height: 80px;
+  }
+
+  .feedback-loading {
+    color: rgba(255, 255, 255, 0.55);
+    font-style: italic;
+  }
+
+  .btn-newround {
+    display: block;
+    width: 100%;
+    margin-top: 32px;
+    padding: 16px;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--ne-teal);
+    color: var(--ne-dark);
+    font-family: 'Assistant', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .btn-newround:hover { opacity: 0.88; }
+
+  @media (max-width: 480px) {
+    .setup-card h1 { font-size: 32px; }
+    .feedback-card h2 { font-size: 26px; }
+    .bubble { max-width: 85%; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- מסך פתיחה -->
+  <section class="setup-screen" id="setupScreen">
+    <div class="setup-card">
+      <div class="brand-mark">The Practice Room</div>
+      <h1>חדר האימון</h1>
+      <p class="subtitle">מקום שקט להתאמן בו על שיחה שמחכה לך. בלי קהל, בלי ציונים — רק אתם והשיחה.</p>
+
+      <div class="field">
+        <label for="situationInput">איזו שיחה מחכה לך?</label>
+        <textarea id="situationInput" placeholder="במשפט אחד — שיחה שמחכה לך ואת.ה לא נלהב.ת ממנה"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="personInput">מי האדם השני?</label>
+        <input type="text" id="personInput" placeholder='למשל: מנהל ישיר, עמיתה לצוות, לקוח ותיק'>
+      </div>
+
+      <div class="field">
+        <label for="goalInput">מה צריך לקרות בשיחה הזאת?</label>
+        <input type="text" id="goalInput" placeholder="מה חשוב לך להשיג עד סופה">
+      </div>
+
+      <button class="btn-start" id="startBtn">התחל סבב</button>
+    </div>
+  </section>
+
+  <!-- מסך צ'אט -->
+  <section class="chat-screen" id="chatScreen" hidden>
+    <header class="chat-header">
+      <div class="chat-context">
+        <div class="who" id="chatWho"></div>
+        <div class="goal" id="chatGoal"></div>
+      </div>
+      <div class="chat-header-actions">
+        <div class="timer" id="timerDisplay">00:00</div>
+        <button class="btn-end" id="endBtn">סיים סבב</button>
+      </div>
+    </header>
+
+    <div class="chat-messages" id="chatMessages">
+      <p class="chat-hint">זה חדר אימון — אפשר לנסות, לטעות ולנסח מחדש. כשמרגישים מוכנים, פשוט מתחילים לכתוב.</p>
+    </div>
+
+    <div class="chat-input-bar">
+      <input type="text" id="messageInput" placeholder="כתבו את מה שהייתם אומרים...">
+      <button class="btn-send" id="sendBtn">שלח</button>
+    </div>
+  </section>
+
+  <!-- מסך משוב -->
+  <section class="feedback-screen" id="feedbackScreen" hidden>
+    <div class="feedback-card">
+      <div class="brand-mark">אחרי הסבב</div>
+      <h2>משוב קצר בשבילך</h2>
+      <div class="feedback-body" id="feedbackBody"></div>
+      <button class="btn-newround" id="newRoundBtn">סבב חדש</button>
+    </div>
+  </section>
+
+<script>
+  var setupScreen    = document.getElementById('setupScreen');
+  var chatScreen     = document.getElementById('chatScreen');
+  var feedbackScreen = document.getElementById('feedbackScreen');
+  var startBtn       = document.getElementById('startBtn');
+  var endBtn         = document.getElementById('endBtn');
+  var sendBtn        = document.getElementById('sendBtn');
+  var newRoundBtn    = document.getElementById('newRoundBtn');
+  var messageInput   = document.getElementById('messageInput');
+  var chatMessages   = document.getElementById('chatMessages');
+  var timerDisplay   = document.getElementById('timerDisplay');
+  var feedbackBody   = document.getElementById('feedbackBody');
+
+  var timerInterval = null;
+  var secondsElapsed = 0;
+
+  // מצב הסבב הנוכחי
+  var situation = '';
+  var person = '';
+  var goal = '';
+  var conversation = [];   // היסטוריית השיחה שנשלחת לשרת
+
+  function formatTime(totalSeconds) {
+    var minutes = Math.floor(totalSeconds / 60);
+    var seconds = totalSeconds % 60;
+    return String(minutes).padStart(2, '0') + ':' + String(seconds).padStart(2, '0');
+  }
+
+  function startRound() {
+    situation = document.getElementById('situationInput').value.trim();
+    person    = document.getElementById('personInput').value.trim();
+    goal      = document.getElementById('goalInput').value.trim();
+    conversation = [];
+
+    document.getElementById('chatWho').textContent  = person ? 'שיחה עם: ' + person : 'סבב אימון';
+    document.getElementById('chatGoal').textContent = goal ? 'המטרה: ' + goal : '';
+
+    setupScreen.hidden = true;
+    chatScreen.hidden  = false;
+
+    secondsElapsed = 0;
+    timerDisplay.textContent = formatTime(0);
+    timerInterval = setInterval(function () {
+      secondsElapsed++;
+      timerDisplay.textContent = formatTime(secondsElapsed);
+    }, 1000);
+
+    messageInput.focus();
+  }
+
+  function resetToSetup() {
+    // ניקוי הצ'אט לקראת הסבב הבא
+    chatMessages.innerHTML = '<p class="chat-hint">זה חדר אימון — אפשר לנסות, לטעות ולנסח מחדש. כשמרגישים מוכנים, פשוט מתחילים לכתוב.</p>';
+    messageInput.value = '';
+    conversation = [];
+
+    feedbackScreen.hidden = true;
+    chatScreen.hidden     = true;
+    setupScreen.hidden    = false;
+  }
+
+  async function endRound() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+
+    // אם לא נאמר כלום - אין על מה לתת משוב, פשוט חוזרים למסך הפתיחה.
+    var saidSomething = conversation.some(function (m) { return m.role === 'user'; });
+    if (!saidSomething) {
+      resetToSetup();
+      return;
+    }
+
+    // מעבר למסך המשוב עם מצב טעינה
+    chatScreen.hidden     = true;
+    feedbackScreen.hidden = false;
+    feedbackBody.className = 'feedback-body feedback-loading';
+    feedbackBody.textContent = 'רגע, אני עובר.ת על הסבב וכותב.ת לך משוב...';
+
+    try {
+      var res = await fetch('/.netlify/functions/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          situation: situation,
+          person: person,
+          goal: goal,
+          messages: conversation
+        })
+      });
+
+      if (!res.ok) throw new Error('bad response');
+
+      var data = await res.json();
+      feedbackBody.className = 'feedback-body';
+      feedbackBody.textContent = (data && data.feedback) ? data.feedback : 'לא הצלחתי להפיק משוב הפעם.';
+    } catch (e) {
+      feedbackBody.className = 'feedback-body';
+      feedbackBody.textContent = 'רגע, החיבור נתקע ולא הצלחתי להביא משוב. אפשר להתחיל סבב חדש ולנסות שוב.';
+    }
+  }
+
+  function addBubble(text, who) {
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble ' + who;   // 'me' או 'them'
+    bubble.textContent = text;
+    chatMessages.appendChild(bubble);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return bubble;
+  }
+
+  function showTyping() {
+    var el = document.createElement('div');
+    el.className = 'typing';
+    el.textContent = 'כותב.ת...';
+    chatMessages.appendChild(el);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return el;
+  }
+
+  async function sendMessage() {
+    var text = messageInput.value.trim();
+    if (!text) return;
+
+    var hint = chatMessages.querySelector('.chat-hint');
+    if (hint) hint.remove();
+
+    addBubble(text, 'me');
+    conversation.push({ role: 'user', content: text });
+
+    messageInput.value = '';
+    messageInput.focus();
+
+    var typing = showTyping();
+    sendBtn.disabled = true;
+
+    try {
+      var res = await fetch('/.netlify/functions/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          situation: situation,
+          person: person,
+          goal: goal,
+          messages: conversation
+        })
+      });
+
+      if (!res.ok) throw new Error('bad response');
+
+      var data = await res.json();
+      typing.remove();
+
+      var reply = (data && data.reply) ? data.reply : '...';
+      addBubble(reply, 'them');
+      conversation.push({ role: 'assistant', content: reply });
+    } catch (e) {
+      typing.remove();
+      addBubble('רגע, החיבור נתקע. נסו לשלוח שוב עוד רגע.', 'them');
+    } finally {
+      sendBtn.disabled = false;
+      messageInput.focus();
+    }
+  }
+
+  startBtn.addEventListener('click', startRound);
+  endBtn.addEventListener('click', endRound);
+  newRoundBtn.addEventListener('click', resetToSetup);
+  sendBtn.addEventListener('click', sendMessage);
+  messageInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') sendMessage();
+  });
+</script>
+
+</body>
+</html>

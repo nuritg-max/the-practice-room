@@ -1,0 +1,9 @@
+{
+  "name": "the-practice-room",
+  "version": "1.0.0",
+  "description": "The Practice Room - a quiet place to rehearse a conversation you're not looking forward to.",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.111.0"
+  }
+}

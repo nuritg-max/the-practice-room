@@ -1,0 +1,8 @@
+# הגדרות הפריסה ל-Netlify.
+# publish = "." אומר שהאתר (index.html) יושב בתיקייה הראשית.
+# הפונקציות יושבות ב-netlify/functions/ - כל קובץ שם הוא endpoint נפרד.
+
+[build]
+  command = "npm install"
+  publish = "."
+  functions = "netlify/functions"
